@@ -8,7 +8,7 @@ When every digital channel went dark, NEXUS gave people a way to speak again. A 
 
 ## What it is
 
-A WebSocket-based communication platform. No cloud. No central servers beyond the one you run yourself. People connect, pick a callsign, and talk — in channels, in direct signals, or to everyone at once via emergency broadcasts.
+A WebSocket-based communication platform. No cloud. No central servers beyond the one you run yourself. People connect, pick a callsign, and talk - in channels, in direct signals, or to everyone at once via emergency broadcasts.
 
 **It actually works.** Open two browser tabs, pick different names, and messages travel between them in real time.
 
