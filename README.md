@@ -1,6 +1,6 @@
-# NEXUS — Emergency Mesh Communication
+# NEXUS - Emergency Mesh Communication
 
-> *Humanity's first contact with extraterrestrial life didn't begin with war — it began with silence.*
+> *Humanity's first contact with extraterrestrial life didn't begin with war - it began with silence.*
 
 When every digital channel went dark, NEXUS gave people a way to speak again. A real-time, peer-to-peer mesh communication platform built for when the old systems no longer exist.
 
@@ -14,18 +14,18 @@ A WebSocket-based communication platform. No cloud. No central servers beyond th
 
 ## Features
 
-- **Channels** — `#general`, `#emergency`, `#resources`, `#intel` with live message history
-- **Direct signals** — encrypted 1-on-1 messaging routed through the server
-- **Emergency broadcasts** — priority-ranked announcements pushed to all connected nodes
-- **Node list** — see who's online, their location, their status
-- **Typing indicators** — live, per-channel
-- **Status system** — SAFE / NEED HELP / MOVING / RELAY NODE, visible to all
+- **Channels** - `#general`, `#emergency`, `#resources`, `#intel` with live message history
+- **Direct signals** - encrypted 1-on-1 messaging routed through the server
+- **Emergency broadcasts** - priority-ranked announcements pushed to all connected nodes
+- **Node list** - see who's online, their location, their status
+- **Typing indicators** - live, per-channel
+- **Status system** - SAFE / NEED HELP / MOVING / RELAY NODE, visible to all
 
 ## Stack
 
-- **Backend** — Node.js + `ws` (WebSocket library), plain HTTP file server
-- **Frontend** — Vanilla HTML/CSS/JS, no framework, no build step
-- **Font** — IBM Plex Mono
+- **Backend** - Node.js + `ws` (WebSocket library), plain HTTP file server
+- **Frontend** - Vanilla HTML/CSS/JS, no framework, no build step
+- **Font** - IBM Plex Mono
 
 ## Run it
 
