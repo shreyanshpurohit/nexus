@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>NEXUS — Mesh Communication</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+
+<!-- ░░ JOIN SCREEN ░░ -->
+<div id="join-screen">
+  <div class="join-bg">
+    <canvas id="grid-canvas"></canvas>
+  </div>
+  <div class="join-box">
+    <div class="join-logo">
+      <span class="logo-brackets">[</span>NEXUS<span class="logo-brackets">]</span>
+    </div>
+    <div class="join-tagline">Emergency Mesh Network — Day 1</div>
+
+    <div class="status-bar-join">
+      <span class="sb-dot"></span>
+      <span id="ws-status-text">Connecting to mesh...</span>
+    </div>
+
+    <div class="join-field">
+      <label>CALLSIGN</label>
+      <input id="j-callsign" type="text" placeholder="e.g.  ALPHA-7  or  SurvivorMike" maxlength="20" autocomplete="off" spellcheck="false"/>
+    </div>
+    <div class="join-field">
+      <label>LOCATION  <span class="field-optional">(approximate)</span></label>
+      <input id="j-location" type="text" placeholder="e.g.  Brooklyn, NY  ·  Sector 4" maxlength="40" autocomplete="off"/>
+    </div>
+    <div class="join-field">
+      <label>STATUS</label>
+      <div class="status-picker" id="status-picker">
+        <button class="sp-btn active" data-s="safe">SAFE</button>
+        <button class="sp-btn" data-s="help">NEED HELP</button>
+        <button class="sp-btn" data-s="moving">MOVING</button>
+        <button class="sp-btn" data-s="relay">RELAY NODE</button>
+      </div>
+    </div>
+    <button id="join-btn" onclick="joinNetwork()" disabled>JOIN THE NETWORK →</button>
+    <div class="join-footnote">Peer-to-peer · No servers · No surveillance</div>
+  </div>
+</div>
+
+<!-- ░░ MAIN APP ░░ -->
+<div id="app" class="hidden">
+
+  <!-- top bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="topbar-logo">[NEXUS]</span>
+      <span class="topbar-sep">|</span>
+      <span id="tb-callsign" class="tb-callsign"></span>
+      <span id="tb-location" class="tb-location"></span>
+    </div>
+    <div class="topbar-center">
+      <div class="conn-indicator" id="conn-indicator">
+        <span class="ci-dot"></span><span id="ci-text">ONLINE</span>
+      </div>
+      <div class="online-count"><span id="online-count">1</span> on mesh</div>
+    </div>
+    <div class="topbar-right">
+      <button class="tb-btn" id="status-toggle" onclick="openStatusMenu()">● SAFE ▾</button>
+      <button class="tb-btn tb-btn-alert" onclick="openBroadcastModal()">📡 BROADCAST</button>
+    </div>
+  </header>
+
+  <!-- nav tabs -->
+  <nav class="tabnav">
+    <button class="tab active" data-tab="chat" onclick="switchTab('chat')">CHANNELS</button>
+    <button class="tab" data-tab="direct" onclick="switchTab('direct')">DIRECT  <span class="tab-badge hidden" id="dm-badge">0</span></button>
+    <button class="tab" data-tab="broadcasts" onclick="switchTab('broadcasts')">BROADCASTS  <span class="tab-badge hidden" id="bc-badge">0</span></button>
+    <button class="tab" data-tab="nodes" onclick="switchTab('nodes')">NODES ONLINE</button>
+  </nav>
+
+  <!-- ░ CHAT TAB ░ -->
+  <div id="tab-chat" class="tab-panel">
+    <div class="chat-wrap">
+      <!-- channel list -->
+      <div class="ch-list">
+        <div class="ch-list-head">CHANNELS</div>
+        <div id="ch-buttons"></div>
+        <div class="ch-divider"></div>
+        <div class="ch-list-head">YOUR STATUS</div>
+        <div class="ch-status-card">
+          <div class="csc-row">
+            <span class="csc-label">Node</span>
+            <span class="csc-val" id="csc-callsign">—</span>
+          </div>
+          <div class="csc-row">
+            <span class="csc-label">Location</span>
+            <span class="csc-val" id="csc-location">—</span>
+          </div>
+          <div class="csc-row">
+            <span class="csc-label">Status</span>
+            <span class="csc-val" id="csc-status">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- messages -->
+      <div class="chat-main">
+        <div class="chat-header">
+          <span class="ch-hash">#</span>
+          <span id="ch-name" class="ch-active-name">general</span>
+          <span id="ch-member-count" class="ch-member-count"></span>
+        </div>
+        <div id="messages" class="messages"></div>
+        <div id="typing-bar" class="typing-bar"></div>
+        <div class="input-row">
+          <input id="msg-input" type="text" placeholder="Message #general  —  Enter to send" autocomplete="off" spellcheck="false" maxlength="1000"/>
+          <button id="send-btn" onclick="sendMsg()">SEND</button>
+        </div>
+      </div>
+
+      <!-- online sidebar -->
+      <div class="online-sidebar">
+        <div class="ch-list-head">ONLINE NOW</div>
+        <div id="online-sidebar-list" class="online-sidebar-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ░ DIRECT TAB ░ -->
+  <div id="tab-direct" class="tab-panel hidden">
+    <div class="chat-wrap">
+      <div class="ch-list">
+        <div class="ch-list-head">DIRECT SIGNALS</div>
+        <div id="dm-contact-list" class="dm-contact-list">
+          <div class="empty-hint">Join people appear here<br/>when they're online</div>
+        </div>
+      </div>
+      <div class="chat-main" id="dm-chat-main">
+        <div class="dm-empty">
+          <div class="dm-empty-icon">📡</div>
+          <div class="dm-empty-title">Select a contact</div>
+          <div class="dm-empty-sub">Messages are end-to-end encrypted<br/>and routed through the mesh</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ░ BROADCASTS TAB ░ -->
+  <div id="tab-broadcasts" class="tab-panel hidden">
+    <div class="bc-header-row">
+      <h2 class="bc-title">EMERGENCY BROADCASTS</h2>
+      <button class="bc-new-btn" onclick="openBroadcastModal()">+ NEW BROADCAST</button>
+    </div>
+    <div class="priority-filter">
+      <button class="pf-btn active" onclick="filterBC('all',this)">ALL</button>
+      <button class="pf-btn critical" onclick="filterBC('critical',this)">▲ CRITICAL</button>
+      <button class="pf-btn warning" onclick="filterBC('warning',this)">● WARNING</button>
+      <button class="pf-btn info" onclick="filterBC('info',this)">○ INFO</button>
+    </div>
+    <div id="broadcasts-list" class="broadcasts-list">
+      <div class="empty-hint" style="padding:40px;text-align:center;">No broadcasts yet.<br/>Be the first to send one.</div>
+    </div>
+  </div>
+
+  <!-- ░ NODES TAB ░ -->
+  <div id="tab-nodes" class="tab-panel hidden">
+    <div class="nodes-header">
+      <h2 class="bc-title">NODES ONLINE</h2>
+      <span id="nodes-count-label" class="nodes-count-label">0 people connected</span>
+    </div>
+    <div id="nodes-grid" class="nodes-grid"></div>
+  </div>
+
+</div>
+
+<!-- BROADCAST MODAL -->
+<div id="bc-modal" class="modal hidden" onclick="closeBCModal(event)">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span>NEW BROADCAST</span>
+      <button onclick="closeBCModalDirect()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="mf">
+        <label>PRIORITY</label>
+        <div class="status-picker">
+          <button class="sp-btn active" data-p="info" onclick="selectPriority('info',this)">INFO</button>
+          <button class="sp-btn" data-p="warning" onclick="selectPriority('warning',this)">WARNING</button>
+          <button class="sp-btn critical" data-p="critical" onclick="selectPriority('critical',this)">CRITICAL</button>
+        </div>
+      </div>
+      <div class="mf">
+        <label>TITLE</label>
+        <input id="bc-title" type="text" placeholder="Short, clear summary" maxlength="100"/>
+      </div>
+      <div class="mf">
+        <label>MESSAGE</label>
+        <textarea id="bc-body" rows="5" placeholder="Provide location, time, situation details..."></textarea>
+      </div>
+      <button class="modal-send-btn" onclick="sendBroadcast()">📡 BROADCAST TO ALL NODES</button>
+    </div>
+  </div>
+</div>
+
+<!-- STATUS MENU -->
+<div id="status-menu" class="status-menu hidden">
+  <div class="sm-item" onclick="updateStatus('safe')"><span class="sm-dot safe"></span>SAFE</div>
+  <div class="sm-item" onclick="updateStatus('help')"><span class="sm-dot help"></span>NEED HELP</div>
+  <div class="sm-item" onclick="updateStatus('moving')"><span class="sm-dot moving"></span>MOVING</div>
+  <div class="sm-item" onclick="updateStatus('relay')"><span class="sm-dot relay"></span>RELAY NODE</div>
+</div>
+
+<!-- TOAST -->
+<div id="toast-stack" class="toast-stack"></div>
+
+<script src="client.js"></script>
+</body>
+</html>
